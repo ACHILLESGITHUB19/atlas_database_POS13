@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/admin.css">
+<title>Admin Dashboard</title>
+</head>
+<body>
+  <!-- Main Container for Layout -->
+  <div class="dashboard-container">
+    
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="brandname">
+        <div class="logo">
+          <img src="/logo.png" alt="Logo" class="logo-img">
+        </div>
+        <h2>Gray Countryside Cafe Est. 2018</h2>
+      </div>
+      <div class="logout-container">
+        <a href="/logout"><button onclick="handleLogout()">Logout</button></a>
+      </div>
+    </nav>
+
+    <!-- Left Column: Dashboard Sidebar -->
+    <div class="sidebar">
+      <div class="search-section">
+        <input type="text" class="search" id="menuSearch" placeholder="Search menu items..." onkeyup="searchFood(this.value)">
+        <div id="menuContainer" class="menu-grid">
+          <!-- Search results will appear here dynamically -->
+        </div>
+      </div>
+      
+      <h2>Dashboard</h2>
+      <ul class="dashboard-menu">
+        <li><a href="#" onclick="showSection('inventory')"><i class="fas fa-box"></i> Inventory</a></li>
+        <li><a href="#" onclick="showSection('sales')"><i class="fas fa-chart-bar"></i> Sales Reports</a></li>
+        <li><a href="#" onclick="showSection('history')"><i class="fas fa-history"></i> Order History</a></li>
+        <li><a href="#" onclick="showSection('staff')"><i class="fas fa-users"></i> Staff</a></li>
+        <li><a href="#" onclick="showSection('menu')"><i class="fas fa-utensils"></i> Menu Management</a></li>
+        <li><a href="#" onclick="showSection('settings')"><i class="fas fa-cog"></i> Settings</a></li>
+      </ul>
+      <footer class="sidebar-footer">
+        &copy; 2026 For School Purposes Only. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+      
+      <!-- STATS SECTION -->
+      <section class="stats-container">
+        <div class="stat-card" id="totalOrdersCard">
+          <h3>Total Orders</h3>
+          <p id="totalOrders"><%= stats.totalOrders || 0 %></p>
+        </div>
+
+        <div class="stat-card revenue-card" id="revenueCard">
+          <div class="stat-info">
+            <h3>Total Revenue</h3>
+            <p class="revenue-amount">
+              ₱<span id="totalRevenue" class="revenue-value"><%= stats.totalRevenue %></span>
+            </p>
+            <div class="revenue-change">
+              <i class="fas fa-arrow-up"></i>
+              <span>+₱1,056.00 Since Yesterday</span>
+            </div>
+          </div>
+          <div class="stat-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+        </div>
+
+        <div class="stat-card" id="customersCard">
+          <h3>Customers</h3>
+          <p id="totalCustomers"><%= stats.totalCustomers || 0 %></p>
+        </div>
+
+        <div class="stat-card" id="productsCard">
+          <h3>Total Products</h3>
+          <p id="totalProducts"><%= stats.totalProducts || 0 %></p>
+        </div>
+      </section>
+
+      <!-- SALES OVERVIEW -->
+      <div class="charts-container">
+        <div class="chart-card" id="salesChart">
+          <div class="chart-header">
+            <h2>SALES OVERVIEW</h2>
+            <div class="chart-info-right">
+              <p class="total-revenue"><strong>Total Revenue:</strong> ₱3,686.80</p>
+              <p class="revenue-change-small">+₱1,056.00 Since Yesterday</p>
+            </div>
+          </div>
+          
+          <div class="chart-placeholder">
+            <div class="mock-chart">
+              <div class="chart-bars">
+                <div class="bar" style="height: 60%;" data-day="tue" data-amount="2000"></div>
+                <div class="bar" style="height: 30%;" data-day="wed" data-amount="1000"></div>
+                <div class="bar" style="height: 45%;" data-day="thu" data-amount="1500"></div>
+                <div class="bar" style="height: 75%;" data-day="fri" data-amount="2500"></div>
+                <div class="bar" style="height: 90%;" data-day="sat" data-amount="3000"></div>
+                <div class="bar" style="height: 50%;" data-day="sun" data-amount="1700"></div>
+                <div class="bar" style="height: 40%;" data-day="mon" data-amount="1300"></div>
+              </div>
+              <div class="chart-labels">
+                <span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="chart-footer">
+            <p><strong>Total Sales This Week:</strong> ₱18,460.30</p>
+            <p class="updated-time">Updated: 3:00 PM</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA GRID (Inventory Status & Today's Orders) -->
+      <div class="data-grid">
+        <!-- Inventory Status -->
+        <div class="data-card" id="inventoryCard">
+          <div class="data-header">
+            <h3>Inventory Status</h3>
+            <span class="status-badge" id="inventoryUpdateTime">Updated 3:00 PM</span>
+          </div>
+          <table class="data-table" id="inventoryTable">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody">
+              <tr>
+                <td>Korean Spicy Bulgogi</td>
+                <td>5 pcs</td>
+                <td><span class="status sufficient">Sufficient</span></td>
+              </tr>
+              <tr>
+                <td>Spaghetti</td>
+                <td>2 pcs</td>
+                <td><span class="status low">Low Stock</span></td>
+              </tr>
+              <tr>
+                <td>Soda</td>
+                <td>1 L</td>
+                <td><span class="status restock">Need to Restock</span></td>
+              </tr>
+              <tr>
+                <td>French Fries</td>
+                <td>0 pcs</td>
+                <td><span class="status out">Out of Stock</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Today's Orders -->
+        <div class="data-card" id="ordersCard">
+          <div class="data-header">
+            <h3>Today's Orders</h3>
+            <a href="#" class="view-all" onclick="viewAllOrders()">View All</a>
+          </div>
+          <table class="data-table" id="ordersTable">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Time</th>
+                <th>Customer</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody">
+              <tr>
+                <td>000052</td>
+                <td>11:20 AM</td>
+                <td>Mark V.</td>
+                <td>₱532</td>
+              </tr>
+              <tr>
+                <td>000051</td>
+                <td>11:10 AM</td>
+                <td>Anna S.</td>
+                <td>₱346</td>
+              </tr>
+              <tr>
+                <td>000048</td>
+                <td>07:52 AM</td>
+                <td>Ellen G.</td>
+                <td>₱188</td>
+              </tr>
+              <tr>
+                <td>000047</td>
+                <td>09:03 AM</td>
+                <td>Ellen E.</td>
+                <td>₱245</td>
+              </tr>
+              <tr>
+                <td>000046</td>
+                <td>03:55 AM</td>
+                <td>Ellen G.</td>
+                <td>₱189</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Top Selling Items -->
+        <div class="data-card" id="topSellingCard">
+          <div class="data-header">
+            <h3>Top Selling Items</h3>
+          </div>
+          <table class="data-table" id="topSellingTable">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="topSellingBody">
+             <tr><td>Korean Spicy Bulgogi (Pork)</td><td>158</td><td><span class="status sufficient">Sufficient</span></td></tr>
+             <tr><td>Korean Salt and Pepper (Pork)</td><td>158</td><td><span class="status sufficient">Sufficient</span></td></tr>
+             <tr><td>Crispy Pork Lechon Kawali</td><td>158</td><td><span class="status low">Low Stock</span></td></tr>
+             <!-- More items here... -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const menuSearch = document.getElementById('menuSearch');
+    const menuContainer = document.getElementById('menuContainer');
+    const totalOrders = document.getElementById('totalOrders');
+    const totalRevenue = document.getElementById('totalRevenue');
+    const totalCustomers = document.getElementById('totalCustomers');
+    const totalProducts = document.getElementById('totalProducts');
+    const inventoryBody = document.getElementById('inventoryBody');
+    const ordersBody = document.getElementById('ordersBody');
+    const topSellingBody = document.getElementById('topSellingBody');
+    const salesChart = document.getElementById('salesChart');
+    const inventoryUpdateTime = document.getElementById('inventoryUpdateTime');
+
+    // Sample data for search functionality
+    const menuItems = [
+      "Korean Spicy Bulgogi",
+      "Spaghetti",
+      "Soda",
+      "French Fries",
+      "Korean Salt and Pepper",
+      "Crispy Pork Lechon Kawali",
+      "Cream Dory Fish Fillet",
+      "Buttered Honey Chicken",
+      "Buttered Spicy Chicken",
+      "Chicken Adobo",
+      "Pork Shanghai",
+      "Sizzling Pork Sisig",
+      "Sizzling Liempo",
+      "Sizzling Porkchop",
+      "Sizzling Fried Chicken",
+      "Pancit Bihon",
+      "Cucumber Lemonade",
+      "Blue Lemonade",
+      "Red Tea",
+      "Cafe Americano",
+      "Cafe Latte",
+      "Caramel Macchiato",
+      "Milk Tea",
+      "Matcha Green Tea",
+      "Cookies & Cream",
+      "Cheesy Nachos",
+      "Sinigang",
+      "Special Bulalo"
+    ];
+
+    // Search Functionality
+    function searchFood(query) {
+      const results = menuItems.filter(item => 
+        item.toLowerCase().includes(query.toLowerCase())
+      );
+      
+      menuContainer.innerHTML = '';
+      
+      if (query.length === 0) {
+        menuContainer.style.display = 'none';
+        return;
+      }
+      
+      menuContainer.style.display = 'block';
+      
+      results.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'search-result-item';
+        div.textContent = item;
+        div.onclick = () => {
+          menuSearch.value = item;
+          menuContainer.style.display = 'none';
+          // Add additional action here if needed
+          console.log('Selected item:', item);
+        };
+        menuContainer.appendChild(div);
+      });
+    }
+
+    // Dashboard Navigation
+    function showSection(section) {
+      console.log(`Showing section: ${section}`);
+      // You can implement section switching logic here
+      // For example: hide all sections, then show the selected one
+      
+      // Example implementation:
+      // const sections = document.querySelectorAll('.section-content');
+      // sections.forEach(sec => sec.style.display = 'none');
+      // document.getElementById(section + 'Section').style.display = 'block';
+      
+      alert(`Navigating to ${section} section (implementation needed)`);
+      return false; // Prevent default link behavior
+    }
+
+    // View All Orders
+    function viewAllOrders() {
+      console.log('Viewing all orders');
+      // Implement logic to show all orders
+      alert('Showing all orders (implementation needed)');
+    }
+
+    // Logout Handler
+    function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        console.log('Logging out...');
+        // Implement actual logout logic here
+        // window.location.href = '/logout';
+      }
+    }
+
+    // Update Stats (example function)
+    function updateStats() {
+      // This would typically fetch from an API
+      console.log('Updating dashboard stats...');
+      
+      // Example of updating values dynamically
+      // totalRevenue.textContent = '15000';
+      // totalOrders.textContent = '120';
+      // totalCustomers.textContent = '85';
+      // totalProducts.textContent = '45';
+    }
+
+    // Initialize Dashboard
+    function initializeDashboard() {
+      console.log('Dashboard initialized');
+      
+      // Hide search results initially
+      menuContainer.style.display = 'none';
+      
+      // Add click outside to close search results
+      document.addEventListener('click', (e) => {
+        if (!menuSearch.contains(e.target) && !menuContainer.contains(e.target)) {
+          menuContainer.style.display = 'none';
+        }
+      });
+      
+      // Add hover effects to chart bars
+      const bars = document.querySelectorAll('.chart-bars .bar');
+      bars.forEach(bar => {
+        bar.addEventListener('mouseover', function() {
+          const day = this.getAttribute('data-day');
+          const amount = this.getAttribute('data-amount');
+          console.log(`${day.toUpperCase()}: ₱${amount}`);
+        });
+      });
+      
+      // Add row click handlers for tables
+      const tableRows = document.querySelectorAll('.data-table tbody tr');
+      tableRows.forEach(row => {
+        row.addEventListener('click', function() {
+          console.log('Row clicked:', this.cells[0].textContent);
+        });
+      });
+      
+      // Update time every minute
+      setInterval(() => {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+        inventoryUpdateTime.textContent = `Updated ${timeString}`;
+      }, 60000);
+    }
+
+    // Call initialization when page loads
+    document.addEventListener('DOMContentLoaded', initializeDashboard);
+  </script>
+</body>
+</html>
